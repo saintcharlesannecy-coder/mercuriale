@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+g+6lfTelr2aReA4zKtZLsRBtMXFYRa4laICX91Y0UM='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OTq4ywCKO5GtbjI6bCLxSDK1U31zTJASyO9mrnH7QPQ='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mercuriale fournisseurs</title>
@@ -26,12 +26,13 @@
 </style>
 </head>
 <body>
-<!-- Seule ligne à modifier : colle l'adresse /exec de l'app Apps Script entre les guillemets de data-exec -->
+<!-- Seule ligne à modifier si l'adresse change : l'adresse /exec de l'app Apps Script, entre les guillemets de data-exec -->
 <iframe id="app" title="Mercuriale fournisseurs" referrerpolicy="no-referrer" data-exec="https://script.google.com/macros/s/AKfycbwZYjCWdQjL_DD3T6sjUb_IWCz_wzgCqN-cYG38CWaFAr3TLtUBPY08RpZ71FfRiOqQ6A/exec"></iframe>
 <script>
-  // Le code d'accès est saisi une seule fois dans l'app, puis gardé ici, dans la mémoire de cette page (jamais dans une adresse).
-  var CLE = "mercuriale_k";
+  // Le code d'accès est saisi une seule fois, puis gardé ici, dans la mémoire de cette page (jamais dans une adresse).
+  // Même mémoire pour toutes les apps du compte GitHub : un seul code pour tout.
   if (window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) document.documentElement.className = "pwa";
+  var CLE = "sc_code";
   var app = document.getElementById("app");
   var EXEC = (app.getAttribute("data-exec") || "").trim();
   function lire() { try { var c = localStorage.getItem(CLE) || ""; return /^\d{6,8}$/.test(c) ? c : null; } catch (e) { return null; } }
@@ -41,14 +42,14 @@
   window.addEventListener("message", function (e) {
     if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
     if (!e.data || typeof e.data !== "object" || !deChezNous(e.source)) return;
-    if (e.data.mercurialeDemande === true) { e.source.postMessage({ mercurialeCode: lire() }, e.origin); return; }
-    if (!("mercurialeCode" in e.data)) return;
-    var c = e.data.mercurialeCode;
+    if (e.data.sc === "demande") { e.source.postMessage({ sc: "reponse", code: lire() }, e.origin); return; }
+    if (e.data.sc !== "enregistrer") return;
+    var c = e.data.code;
     try {
       if (c === null) localStorage.removeItem(CLE);
       else if (typeof c === "string" && /^\d{6,8}$/.test(c)) localStorage.setItem(CLE, c);
     } catch (err) {}
-    if (e.data.reload) ouvrir();   // bouton actualiser : relit le Google Sheets
+    if (e.data.reload) ouvrir();
   });
   ouvrir();
 </script>
