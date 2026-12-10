@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ddoLVRqOEeU1UNxQHQOJLn0eer9n86cWtE6dcCeZfs0='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mercuriale fournisseurs</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mercuriale">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#121212;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#121212}
+</style>
+</head>
+<body>
+<!-- Seule ligne à modifier : colle l'adresse /exec de l'app Apps Script entre les guillemets de data-exec -->
+<iframe id="app" title="Mercuriale fournisseurs" referrerpolicy="no-referrer" data-exec="https://script.google.com/macros/s/AKfycbwZYjCWdQjL_DD3T6sjUb_IWCz_wzgCqN-cYG38CWaFAr3TLtUBPY08RpZ71FfRiOqQ6A/exec"></iframe>
+<script>
+  // Le code d'accès est saisi une seule fois dans l'app, puis gardé ici, dans la mémoire de cette page (jamais dans une adresse).
+  var CLE = "mercuriale_k";
+  var app = document.getElementById("app");
+  var EXEC = (app.getAttribute("data-exec") || "").trim();
+  function lire() { try { var c = localStorage.getItem(CLE) || ""; return /^\d{6,8}$/.test(c) ? c : null; } catch (e) { return null; } }
+  function ouvrir() { if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(EXEC)) app.src = EXEC; }
+  // Le message vient-il bien de l'app affichée dans CETTE page (et pas d'une autre fenêtre) ?
+  function deChezNous(src) { try { for (var w = src, i = 0; w && i < 6; i++, w = w.parent) { if (w === app.contentWindow) return true; if (w === w.parent) break; } } catch (e) {} return false; }
+  window.addEventListener("message", function (e) {
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    if (!e.data || typeof e.data !== "object" || !deChezNous(e.source)) return;
+    if (e.data.mercurialeDemande === true) { e.source.postMessage({ mercurialeCode: lire() }, e.origin); return; }
+    if (!("mercurialeCode" in e.data)) return;
+    var c = e.data.mercurialeCode;
+    try {
+      if (c === null) localStorage.removeItem(CLE);
+      else if (typeof c === "string" && /^\d{6,8}$/.test(c)) localStorage.setItem(CLE, c);
+    } catch (err) {}
+    if (e.data.reload) ouvrir();   // bouton actualiser : relit le Google Sheets
+  });
+  ouvrir();
+</script>
+</body>
+</html>
