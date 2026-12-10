@@ -18,8 +18,11 @@
 <style>
   html,body{margin:0;height:100%;background:#121212;overflow:hidden}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#121212}
-  /* App installée sur l'écran d'accueil iPhone : 100% s'arrête au-dessus du bas de l'écran, 100vh va jusqu'en bas */
-  html.pwa iframe{bottom:auto;height:100vh}
+  /* App installée sur l'écran d'accueil iPhone (barre d'état transparente) : iOS compte la hauteur de l'écran
+     sans la barre d'état. On agrandit la page de cette hauteur, et l'app la remplit entièrement. */
+  html.pwa{height:calc(100% + env(safe-area-inset-top,0px))}
+  html.pwa body{height:100%;position:relative}
+  html.pwa iframe{position:absolute;top:0;left:0;right:auto;bottom:auto;width:100%;height:100%}
 </style>
 </head>
 <body>
