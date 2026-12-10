@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ddoLVRqOEeU1UNxQHQOJLn0eer9n86cWtE6dcCeZfs0='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+g+6lfTelr2aReA4zKtZLsRBtMXFYRa4laICX91Y0UM='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mercuriale fournisseurs</title>
@@ -18,6 +18,8 @@
 <style>
   html,body{margin:0;height:100%;background:#121212;overflow:hidden}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#121212}
+  /* App installée sur l'écran d'accueil iPhone : 100% s'arrête au-dessus du bas de l'écran, 100vh va jusqu'en bas */
+  html.pwa iframe{bottom:auto;height:100vh}
 </style>
 </head>
 <body>
@@ -26,6 +28,7 @@
 <script>
   // Le code d'accès est saisi une seule fois dans l'app, puis gardé ici, dans la mémoire de cette page (jamais dans une adresse).
   var CLE = "mercuriale_k";
+  if (window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) document.documentElement.className = "pwa";
   var app = document.getElementById("app");
   var EXEC = (app.getAttribute("data-exec") || "").trim();
   function lire() { try { var c = localStorage.getItem(CLE) || ""; return /^\d{6,8}$/.test(c) ? c : null; } catch (e) { return null; } }
